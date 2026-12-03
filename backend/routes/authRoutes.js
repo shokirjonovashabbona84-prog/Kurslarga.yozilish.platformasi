@@ -1,8 +1,7 @@
-```js
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const pool = require("../config/db");
+const { pool } = require("../config/db");
 
 const router = express.Router();
 
@@ -158,4 +157,3 @@ router.post("/login", async (req, res) => {
 });
 
 module.exports = router;
-```
