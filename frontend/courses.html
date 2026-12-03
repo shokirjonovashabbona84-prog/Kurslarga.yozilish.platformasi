@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <title>Barcha kurslar</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header>
+    <a href="index.html" class="brand">
+      <img src="img/logo.png" alt="Logo" />
+      <span>Kurslar Platformasi</span>
+    </a>
+    <nav>
+      <a href="index.html">Bosh sahifa</a>
+      <a href="dashboard.html">Mening kurslarim</a>
+      <a href="#" onclick="logout()">Chiqish</a>
+    </nav>
+  </header>
+  <div class="container">
+    <h2>Mavjud kurslar</h2>
+    <br />
+    <div id="coursesList" class="courses-grid"></div>
+  </div>
+  <script src="js/app.js"></script>
+  <script src="js/courses.js"></script>
+</body>
+</html>

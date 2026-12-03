@@ -1,0 +1,70 @@
+async function loadCourses() {
+  const list = document.getElementById("coursesList");
+  if (!list) return;
+
+  try {
+    const data = await apiRequest("/courses");
+    list.innerHTML = data.courses
+      .map(
+        (c) => `
+        <div class="course-card">
+          <img src="${c.image || "img/default-course.png"}" alt="${c.title}" onerror="this.src='img/default-course.png'" />
+          <div class="course-card-body">
+            <h3>${c.title}</h3>
+            <p>${c.description || ""}</p>
+            <p><strong>Narxi:</strong> ${Number(c.price).toLocaleString()} so'm</p>
+            <button onclick="enrollCourse(${c.id})">Kursga yozilish</button>
+          </div>
+        </div>
+      `
+      )
+      .join("");
+  } catch (err) {
+    list.innerHTML = `<p>${err.message}</p>`;
+  }
+}
+
+async function enrollCourse(courseId) {
+  try {
+    const data = await apiRequest(`/courses/${courseId}/enroll`, {
+      method: "POST",
+    });
+    alert(data.message);
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+async function loadMyCourses() {
+  const myList = document.getElementById("myCoursesList");
+  if (!myList) return;
+
+  try {
+    const data = await apiRequest("/courses/my");
+    if (data.courses.length === 0) {
+      myList.innerHTML = "<p>Siz hali birorta kursga yozilmagansiz.</p>";
+      return;
+    }
+    myList.innerHTML = data.courses
+      .map(
+        (c) => `
+        <div class="course-card">
+          <img src="${c.image || "img/default-course.png"}" alt="${c.title}" onerror="this.src='img/default-course.png'" />
+          <div class="course-card-body">
+            <h3>${c.title}</h3>
+            <p>${c.description || ""}</p>
+            <small>Yozilgan sana: ${new Date(c.enrolled_at).toLocaleDateString()}</small>
+          </div>
+        </div>
+      `
+      )
+      .join("");
+  } catch (err) {
+    myList.innerHTML = `<p>${err.message}</p>`;
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadCourses();
+  loadMyCourses();
+});
