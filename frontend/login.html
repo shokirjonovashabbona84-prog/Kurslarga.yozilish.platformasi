@@ -1,30 +1,74 @@
+
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8" />
-  <title>Tizimga kirish</title>
-  <link rel="stylesheet" href="css/style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Tizimga kirish | Kurslar Platformasi</title>
+
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header>
-    <a href="index.html" class="brand">
-      <img src="img/logo.webp" alt="Logo" />
-      <span>Kurslar Platformasi</span>
-    </a>
-    <nav>
-      <a href="index.html">Bosh sahifa</a>
-      <a href="register.html">Ro'yxatdan o'tish</a>
-    </nav>
-  </header>
-  <div class="container">
-    <form id="loginForm">
-      <h2>Kirish</h2>
-      <input type="email" id="email" placeholder="Email" required />
-      <input type="password" id="password" placeholder="Parol" required />
-      <button type="submit">Kirish</button>
-    </form>
-  </div>
-  <script src="js/app.js"></script>
-  <script src="js/auth.js"></script>
+
+    <!-- HEADER -->
+    <header class="header">
+        <a href="index.html" class="brand">
+            <img src="img/logo.jpg" alt="Logo">
+            <span>Kurslar Platformasi</span>
+        </a>
+
+        <nav>
+            <a href="index.html">Bosh sahifa</a>
+            <a href="register.html">Ro'yxatdan o'tish</a>
+        </nav>
+    </header>
+
+    <!-- LOGIN -->
+    <main class="auth-container">
+
+        <form id="loginForm" class="auth-form">
+
+            <h2>Tizimga kirish</h2>
+
+            <p class="auth-description">
+                Hisobingizga kirish uchun ma'lumotlaringizni kiriting.
+            </p>
+
+            <label for="email">Email manzil</label>
+            <input
+                type="email"
+                id="email"
+                placeholder="example@gmail.com"
+                autocomplete="email"
+                required
+            >
+
+            <label for="password">Parol</label>
+            <input
+                type="password"
+                id="password"
+                placeholder="Parolingizni kiriting"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit">
+                Kirish
+            </button>
+
+            <p class="auth-footer">
+                Hisobingiz yo'qmi?
+                <a href="register.html">Ro'yxatdan o'tish</a>
+            </p>
+
+        </form>
+
+    </main>
+
+    <!-- JAVASCRIPT -->
+    <script src="js/app.js"></script>
+    <script src="js/auth.js"></script>
+
 </body>
 </html>

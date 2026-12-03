@@ -1,51 +1,127 @@
+
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8" />
-  <title>Admin Panel</title>
-  <link rel="stylesheet" href="css/style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Panel | Kurslar Platformasi</title>
+
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header>
-    <a href="index.html" class="brand">
-      <img src="img/logo.webp" alt="Logo" />
-      <span>Admin Panel</span>
-    </a>
-    <nav>
-      <a href="courses.html">Kurslar</a>
-      <a href="dashboard.html">Kabinet</a>
-    </nav>
-  </header>
-  <div class="container">
-    <form id="addCourseForm">
-      <h2>Yangi kurs qo'shish</h2>
-      <input type="text" id="title" placeholder="Kurs nomi" required />
-      <textarea id="description" placeholder="Kurs tavsifi"></textarea>
-      <input type="text" id="image" placeholder="Rasm yo'li (masalan: img/nodejs.png)" />
-      <input type="number" id="price" placeholder="Narxi (so'm)" required />
-      <button type="submit">Kursni saqlash</button>
-    </form>
-  </div>
-  <script src="js/app.js"></script>
-  <script>
-    document.getElementById("addCourseForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        const data = await apiRequest("/courses", {
-          method: "POST",
-          body: JSON.stringify({
-            title: document.getElementById("title").value.trim(),
-            description: document.getElementById("description").value.trim(),
-            image: document.getElementById("image").value.trim(),
-            price: document.getElementById("price").value,
-          }),
-        });
-        alert(data.message);
-        e.target.reset();
-      } catch (err) {
-        alert(err.message);
-      }
-    });
-  </script>
+
+    <!-- HEADER -->
+    <header class="header">
+
+        <a href="index.html" class="brand">
+            <img src="img/logo.jpg" alt="Logo">
+            <span>Admin Panel</span>
+        </a>
+
+        <nav>
+            <a href="index.html">Bosh sahifa</a>
+            <a href="courses.html">Kurslar</a>
+            <a href="dashboard.html">Kabinet</a>
+            <a href="login.html">Kirish</a>
+        </nav>
+
+    </header>
+
+    <!-- ADMIN PANEL -->
+    <main class="container">
+
+        <section class="admin-section">
+
+            <form id="addCourseForm" class="auth-form">
+
+                <h2>Yangi kurs qo'shish</h2>
+
+                <p class="auth-description">
+                    Platformaga yangi o'quv kursini qo'shing.
+                </p>
+
+                <label for="title">Kurs nomi</label>
+                <input
+                    type="text"
+                    id="title"
+                    placeholder="Masalan: Frontend dasturlash"
+                    required
+                >
+
+                <label for="description">Kurs tavsifi</label>
+                <textarea
+                    id="description"
+                    placeholder="Kurs haqida ma'lumot yozing..."
+                    rows="5"
+                ></textarea>
+
+                <label for="image">Kurs rasmi</label>
+                <input
+                    type="text"
+                    id="image"
+                    placeholder="Masalan: img/frontend.jpg"
+                >
+
+                <label for="price">Kurs narxi (so'm)</label>
+                <input
+                    type="number"
+                    id="price"
+                    placeholder="Masalan: 150000"
+                    min="0"
+                    required
+                >
+
+                <button type="submit">
+                    Kursni saqlash
+                </button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2026 Kurslar Platformasi. Barcha huquqlar himoyalangan.</p>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script src="js/app.js"></script>
+
+    <script>
+        document
+            .getElementById("addCourseForm")
+            .addEventListener("submit", async (e) => {
+
+                e.preventDefault();
+
+                try {
+                    const data = await apiRequest("/courses", {
+                        method: "POST",
+
+                        body: JSON.stringify({
+                            title: document.getElementById("title").value.trim(),
+
+                            description: document.getElementById("description").value.trim(),
+
+                            image: document.getElementById("image").value.trim(),
+
+                            price: Number(document.getElementById("price").value)
+                        })
+                    });
+
+                    alert(data.message || "Kurs muvaffaqiyatli qo'shildi!");
+
+                    e.target.reset();
+
+                } catch (err) {
+                    alert(err.message || "Xatolik yuz berdi!");
+                }
+
+            });
+    </script>
+
 </body>
 </html>

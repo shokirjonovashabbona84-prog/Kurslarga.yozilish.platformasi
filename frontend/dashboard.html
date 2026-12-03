@@ -1,28 +1,66 @@
+
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8" />
-  <title>Shaxsiy kabinet</title>
-  <link rel="stylesheet" href="css/style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Shaxsiy kabinet | Kurslar Platformasi</title>
+
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header>
-    <a href="index.html" class="brand">
-      <img src="img/logo.webp" alt="Logo" />
-      <span>Shaxsiy kabinet</span>
-    </a>
-    <nav>
-      <a href="courses.html">Barcha kurslar</a>
-      <a href="admin.html">Admin</a>
-      <a href="#" onclick="logout()">Chiqish</a>
-    </nav>
-  </header>
-  <div class="container">
-    <h2>Siz yozilgan kurslar</h2>
-    <br />
-    <div id="myCoursesList" class="courses-grid"></div>
-  </div>
-  <script src="js/app.js"></script>
-  <script src="js/courses.js"></script>
+
+    <!-- HEADER -->
+    <header class="header">
+
+        <a href="index.html" class="brand">
+            <img src="img/logo.jpg" alt="Logo">
+            <span>Kurslar Platformasi</span>
+        </a>
+
+        <nav>
+            <a href="index.html">Bosh sahifa</a>
+            <a href="courses.html">Barcha kurslar</a>
+            <a href="admin.html">Admin</a>
+            <a href="#" onclick="logout(); return false;">
+                Chiqish
+            </a>
+        </nav>
+
+    </header>
+
+    <!-- DASHBOARD -->
+    <main class="container">
+
+        <section class="dashboard-section">
+
+            <h1>Shaxsiy kabinet</h1>
+
+            <p class="auth-description">
+                Xush kelibsiz! Siz yozilgan kurslaringizni shu sahifada ko'rishingiz mumkin.
+            </p>
+
+            <h2>Mening kurslarim</h2>
+
+            <div id="myCoursesList" class="courses-grid">
+
+                <!-- Kurslar JavaScript orqali chiqariladi -->
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2026 Kurslar Platformasi. Barcha huquqlar himoyalangan.</p>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script src="js/app.js"></script>
+    <script src="js/courses.js"></script>
+
 </body>
 </html>

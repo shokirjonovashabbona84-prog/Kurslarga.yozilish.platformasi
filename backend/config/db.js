@@ -1,3 +1,4 @@
+```js
 const mysql = require("mysql2/promise");
 
 const pool = mysql.createPool({
@@ -10,4 +11,16 @@ const pool = mysql.createPool({
   queueLimit: 0,
 });
 
-module.exports = pool;
+// Database ulanishini tekshirish
+async function checkDatabaseConnection() {
+  try {
+    const connection = await pool.getConnection();
+    console.log("MySQL bazasiga muvaffaqiyatli ulandi!");
+    connection.release();
+  } catch (error) {
+    console.error("MySQL ulanish xatosi:", error.message);
+  }
+}
+
+module.exports = { pool, checkDatabaseConnection };
+```
