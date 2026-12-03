@@ -8,8 +8,13 @@ async function loadCourses() {
       .map(
         (c) => `
         <div class="course-card">
-          <img src="${c.image || "img/default-course.png"}" alt="${c.title}" onerror="this.src='img/default-course.png'" />
-          <div class="course-card-body">
+          <img
+            src="${c.image || "img/nodejs.png"}"
+            alt="${c.title}"
+            class="course-img"
+            onerror="this.src='img/logo.webp'"
+          />
+          <div class="course-body">
             <h3>${c.title}</h3>
             <p>${c.description || ""}</p>
             <p><strong>Narxi:</strong> ${Number(c.price).toLocaleString()} so'm</p>
@@ -49,8 +54,13 @@ async function loadMyCourses() {
       .map(
         (c) => `
         <div class="course-card">
-          <img src="${c.image || "img/default-course.png"}" alt="${c.title}" onerror="this.src='img/default-course.png'" />
-          <div class="course-card-body">
+          <img
+            src="${c.image || "img/nodejs.png"}"
+            alt="${c.title}"
+            class="course-img"
+            onerror="this.src='img/logo.webp'"
+          />
+          <div class="course-body">
             <h3>${c.title}</h3>
             <p>${c.description || ""}</p>
             <small>Yozilgan sana: ${new Date(c.enrolled_at).toLocaleDateString()}</small>
