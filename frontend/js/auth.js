@@ -2,22 +2,38 @@
 // API MANZILI VA SESSIYA SOZLAMALARI
 // ==============================
 
-const API_BASE_URL = "http://localhost:5000/api";
+const API_BASE_URL =
+    window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+        ? "http://localhost:5000/api"
+        : "/api";
 
 function saveSession(token, user) {
+    if (!token || typeof token !== "string" || !user || typeof user !== "object") {
+        throw new Error("Foydalanuvchi ma'lumotlari noto'g'ri!");
+    }
     localStorage.setItem("token", token);
     localStorage.setItem("user", JSON.stringify(user));
 }
 
+function clearSession() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+}
+
+function logout() {
+    clearSession();
+    window.location.href = "login.html";
+}
+
 function getToken() {
-    return localStorage.getItem("token");
+    return localStorage.getItem("token") || "";
 }
 
 function getUser() {
     try {
-        const user = localStorage.getItem("user");
-        return user ? JSON.parse(user) : null;
-    } catch (e) {
+        const raw = localStorage.getItem("user");
+        return raw ? JSON.parse(raw) : null;
+    } catch {
         return null;
     }
 }
@@ -26,35 +42,50 @@ function isLoggedIn() {
     return Boolean(getToken() && getUser());
 }
 
+function isAdmin() {
+    const user = getUser();
+    return Boolean(user) && user.role === "admin";
+}
+
 // ==============================
 // UMUMIY API SO'ROV FUNKSIYASI
 // ==============================
 
 async function apiRequest(endpoint, options = {}) {
+    const { headers: customHeaders = {}, body, ...restOptions } = options;
     const token = getToken();
+    const isFormData = body instanceof FormData;
 
     const headers = {
-        "Content-Type": "application/json",
-        ...(options.headers || {})
+        ...(isFormData ? {} : { "Content-Type": "application/json" }),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...customHeaders
     };
 
-    if (token) {
-        headers["Authorization"] = `Bearer ${token}`;
-    }
+    const normalizedEndpoint = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
 
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-        ...options,
-        headers
-    });
+    let response;
+    try {
+        response = await fetch(`${API_BASE_URL}${normalizedEndpoint}`, {
+            ...restOptions,
+            body,
+            headers
+        });
+    } catch {
+        throw new Error(
+            "Server bilan bog'lanib bo'lmadi. Backend ishlayotganini tekshiring."
+        );
+    }
 
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-        // Agar token muddati tugagan bo'lsa, sessiyani tozalash
-        if (response.status === 401 && isLoggedIn()) {
-            localStorage.removeItem("token");
-            localStorage.removeItem("user");
-            window.location.href = "login.html";
+        if (response.status === 401) {
+            const hadSession = isLoggedIn();
+            clearSession();
+            if (hadSession && !window.location.pathname.endsWith("login.html")) {
+                window.location.href = "login.html";
+            }
         }
         throw new Error(data.message || "Server bilan bog'lanishda xatolik yuz berdi!");
     }
@@ -70,33 +101,36 @@ function updateNavbar() {
     const navLinks = document.querySelector(".nav-links");
     if (!navLinks) return;
 
+    navLinks.innerHTML = "";
+
+    const addLink = (href, text, style = "", onClick = null) => {
+        const a = document.createElement("a");
+        a.href = href;
+        a.textContent = text;
+        if (style) a.style.cssText = style;
+        if (onClick) a.addEventListener("click", onClick);
+        navLinks.appendChild(a);
+    };
+
+    addLink("index.html", "Bosh sahifa");
+    addLink("courses.html", "Kurslar");
+
     const user = getUser();
 
     if (isLoggedIn() && user) {
-        navLinks.innerHTML = `
-            <a href="index.html">Bosh sahifa</a>
-            <a href="courses.html">Kurslar</a>
-            <a href="dashboard.html">Kabinet (${user.name || "Profil"})</a>
-            ${user.role === "admin" ? `<a href="admin.html" style="color: #fbbf24; font-weight: bold;">Admin Panel</a>` : ""}
-            <a href="#" id="navLogoutBtn" style="color: #f87171;">Chiqish</a>
-        `;
+        addLink("dashboard.html", `Kabinet (${user.name || "Profil"})`);
 
-        const logoutBtn = document.getElementById("navLogoutBtn");
-        if (logoutBtn) {
-            logoutBtn.addEventListener("click", (e) => {
-                e.preventDefault();
-                localStorage.removeItem("token");
-                localStorage.removeItem("user");
-                window.location.href = "login.html";
-            });
+        if (isAdmin()) {
+            addLink("admin.html", "Admin Panel", "color: #fbbf24; font-weight: bold;");
         }
+
+        addLink("#", "Chiqish", "color: #f87171;", (e) => {
+            e.preventDefault();
+            logout();
+        });
     } else {
-        navLinks.innerHTML = `
-            <a href="index.html">Bosh sahifa</a>
-            <a href="courses.html">Kurslar</a>
-            <a href="login.html">Kirish</a>
-            <a href="register.html">Ro'yxatdan o'tish</a>
-        `;
+        addLink("login.html", "Kirish");
+        addLink("register.html", "Ro'yxatdan o'tish");
     }
 }
 
@@ -106,21 +140,27 @@ function updateNavbar() {
 
 function protectPages() {
     const path = window.location.pathname;
-    const user = getUser();
 
-    // Kabinetga faqat tizimga kirganlar kira oladi
-    if (path.includes("dashboard.html") && !isLoggedIn()) {
-        window.location.href = "login.html";
-        return;
-    }
-
-    // Admin panelga faqat admin kira oladi
-    if (path.includes("admin.html")) {
-        if (!isLoggedIn() || !user || user.role !== "admin") {
-            alert("Bu sahifaga faqat adminlar kira oladi!");
-            window.location.href = "index.html";
+    if (path.includes("dashboard.html")) {
+        if (!isLoggedIn()) {
+            window.location.href = "login.html";
+            return false;
         }
     }
+
+    if (path.includes("admin.html")) {
+        if (!isLoggedIn()) {
+            window.location.href = "login.html";
+            return false;
+        }
+        if (!isAdmin()) {
+            alert("Bu sahifaga faqat adminlar kira oladi!");
+            window.location.href = "index.html";
+            return false;
+        }
+    }
+
+    return true;
 }
 
 // ==============================
@@ -128,6 +168,8 @@ function protectPages() {
 // ==============================
 
 document.addEventListener("DOMContentLoaded", () => {
-    protectPages();
-    updateNavbar();
+    const allowed = protectPages();
+    if (allowed) {
+        updateNavbar();
+    }
 });
