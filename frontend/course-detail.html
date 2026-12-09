@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kurs tafsilotlari | Kurslar Platformasi</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <a href="index.html" class="brand">
+            <img src="img/logo.jpg" alt="Logo">
+            <span>Kurslar Platformasi</span>
+        </a>
+
+        <nav class="nav-links">
+            <a href="index.html">Bosh sahifa</a>
+            <a href="courses.html">Kurslar</a>
+            <a href="dashboard.html">Kabinet</a>
+            <a href="login.html">Kirish</a>
+        </nav>
+    </header>
+
+    <!-- COURSE DETAILS -->
+    <main class="container" style="max-width: 920px;">
+        <div id="course-info" style="background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(10px); padding: 32px; border-radius: 18px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);">
+            <p>Yuklanmoqda...</p>
+        </div>
+
+        <hr style="margin: 35px 0; border: 0; border-top: 1px solid #cbd5e1;">
+
+        <section style="background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(10px); padding: 28px; border-radius: 18px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);">
+            <h2 style="margin-bottom: 18px;">Kurs dasturi (Darslar ro'yxati)</h2>
+            <ul id="lessons-list" style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 12px;">
+                <li>Darslar yuklanmoqda...</li>
+            </ul>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2026 Kurslar Platformasi. Barcha huquqlar himoyalangan.</p>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script src="js/app.js"></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const courseId = urlParams.get("id");
+
+        // 1. Kurs ma'lumotlari va darslarni yuklash
+        async function loadCourseDetails() {
+            const infoBox = document.getElementById("course-info");
+            const lessonsList = document.getElementById("lessons-list");
+
+            if (!courseId) {
+                infoBox.innerHTML = "<p>Kurs ID ko'rsatilmagan. <a href='courses.html'>Kurslar ro'yxatiga qaytish</a></p>";
+                lessonsList.innerHTML = "";
+                return;
+            }
+
+            try {
+                const data = await apiRequest(`/courses/${courseId}`);
+                const course = data.course || data;
+                const lessons = Array.isArray(data.lessons) ? data.lessons : [];
+
+                document.title = `${course.title} | Kurslar Platformasi`;
+
+                infoBox.innerHTML = `
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px; align-items: center;">
+                        <img
+                            src="${course.image || 'img/frontend.jpg'}"
+                            alt="${course.title}"
+                            onerror="this.src='img/logo.jpg'"
+                            style="width: 100%; height: 240px; object-fit: cover; border-radius: 14px;"
+                        >
+                        <div>
+                            <h1 style="font-size: 30px; margin-bottom: 12px;">${course.title}</h1>
+                            <p style="margin-bottom: 18px; font-size: 16px;">${course.description || "Ushbu kurs bo'yicha batafsil ma'lumot."}</p>
+                            <h3 style="color: var(--primary); margin-bottom: 20px;">
+                                Narxi: ${Number(course.price || 0).toLocaleString("uz-UZ")} so'm
+                            </h3>
+                            <button id="enrollBtn" onclick="enrollCourse()" class="main-btn">
+                                Kursga yozilish
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                if (lessons.length === 0) {
+                    lessonsList.innerHTML = "<li style='color: var(--muted);'>Ushbu kursga hali darslar qo'shilmagan.</li>";
+                } else {
+                    lessonsList.innerHTML = lessons.map((lesson, index) => `
+                        <li style="padding: 14px 18px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+                            <div>
+                                <strong>${index + 1}-dars: ${lesson.title}</strong>
+                                ${lesson.content ? `<p style="font-size: 14px; margin-top: 4px;">${lesson.content}</p>` : ""}
+                            </div>
+                            ${lesson.video_url ? `<a href="${lesson.video_url}" target="_blank" style="color: var(--primary); font-weight: 600; text-decoration: none;">▶ Video</a>` : ""}
+                        </li>
+                    `).join("");
+                }
+            } catch (err) {
+                infoBox.innerHTML = `<p style="color: #dc2626;">${err.message}</p>`;
+                lessonsList.innerHTML = "";
+            }
+        }
+
+        // 2. Kursga yozilish funksiyasi
+        async function enrollCourse() {
+            if (!isLoggedIn()) {
+                alert("Avval tizimga kiring!");
+                window.location.href = "login.html";
+                return;
+            }
+
+            const btn = document.getElementById("enrollBtn");
+
+            try {
+                btn.disabled = true;
+                btn.textContent = "Yozilmoqda...";
+
+                const data = await apiRequest(`/courses/${courseId}/enroll`, {
+                    method: "POST"
+                });
+
+                alert(data.message || "Kursga muvaffaqiyatli yozildingiz!");
+                window.location.href = "dashboard.html";
+            } catch (err) {
+                alert(err.message);
+                btn.disabled = false;
+                btn.textContent = "Kursga yozilish";
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", loadCourseDetails);
+    </script>
+
+</body>
+</html>

@@ -2,6 +2,7 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { pool } = require("../config/db");
+const { protect } = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
@@ -154,6 +155,11 @@ router.post("/login", async (req, res) => {
       message: "Serverda xatolik yuz berdi.",
     });
   }
+});
+
+// JORIY FOYDALANUVCHI MA'LUMOTLARINI OLISH (PROFIL UCHUN)
+router.get("/me", protect, (req, res) => {
+  return res.json({ user: req.user });
 });
 
 module.exports = router;

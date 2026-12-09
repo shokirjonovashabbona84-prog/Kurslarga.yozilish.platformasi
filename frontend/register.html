@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -18,10 +17,11 @@
             <span>Kurslar Platformasi</span>
         </a>
 
-        <nav>
+        <nav class="nav-links">
             <a href="index.html">Bosh sahifa</a>
             <a href="courses.html">Kurslar</a>
             <a href="login.html">Kirish</a>
+            <a href="register.html" class="active">Ro'yxatdan o'tish</a>
         </nav>
     </header>
 
@@ -42,6 +42,7 @@
                 id="name"
                 placeholder="Ism va familiyangiz"
                 autocomplete="name"
+                minlength="2"
                 required
             >
 
@@ -55,14 +56,22 @@
             >
 
             <label for="password">Parol</label>
-            <input
-                type="password"
-                id="password"
-                placeholder="Parol yarating"
-                autocomplete="new-password"
-                minlength="6"
-                required
-            >
+            <div style="position: relative;">
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Kamida 6 ta belgi"
+                    autocomplete="new-password"
+                    minlength="6"
+                    required
+                    style="padding-right: 45px;"
+                >
+                <span
+                    id="togglePassword"
+                    title="Parolni ko'rsatish"
+                    style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); cursor: pointer; user-select: none; font-size: 18px;"
+                >👁️</span>
+            </div>
 
             <button type="submit">
                 Ro'yxatdan o'tish
@@ -77,9 +86,22 @@
 
     </main>
 
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2026 Kurslar Platformasi. Barcha huquqlar himoyalangan.</p>
+    </footer>
+
     <!-- JAVASCRIPT -->
     <script src="js/app.js"></script>
     <script src="js/auth.js"></script>
+    <script>
+        document.getElementById("togglePassword")?.addEventListener("click", function () {
+            const pwd = document.getElementById("password");
+            const isHidden = pwd.type === "password";
+            pwd.type = isHidden ? "text" : "password";
+            this.textContent = isHidden ? "🙈" : "👁️";
+        });
+    </script>
 
 </body>
 </html>

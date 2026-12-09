@@ -1,85 +1,61 @@
-
 <!DOCTYPE html>
 <html lang="uz">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Admin Panel | Kurslar Platformasi</title>
-
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
     <!-- HEADER -->
     <header class="header">
-
         <a href="index.html" class="brand">
             <img src="img/logo.jpg" alt="Logo">
             <span>Admin Panel</span>
         </a>
 
-        <nav>
+        <nav class="nav-links">
             <a href="index.html">Bosh sahifa</a>
             <a href="courses.html">Kurslar</a>
             <a href="dashboard.html">Kabinet</a>
             <a href="login.html">Kirish</a>
         </nav>
-
     </header>
 
     <!-- ADMIN PANEL -->
     <main class="container">
-
         <section class="admin-section">
 
+            <!-- 1. YANGI KURS QO'SHISH -->
             <form id="addCourseForm" class="auth-form">
-
                 <h2>Yangi kurs qo'shish</h2>
-
-                <p class="auth-description">
-                    Platformaga yangi o'quv kursini qo'shing.
-                </p>
+                <p class="auth-description">Platformaga yangi o'quv kursini qo'shing.</p>
 
                 <label for="title">Kurs nomi</label>
-                <input
-                    type="text"
-                    id="title"
-                    placeholder="Masalan: Frontend dasturlash"
-                    required
-                >
+                <input type="text" id="title" placeholder="Masalan: Frontend dasturlash" required>
 
                 <label for="description">Kurs tavsifi</label>
-                <textarea
-                    id="description"
-                    placeholder="Kurs haqida ma'lumot yozing..."
-                    rows="5"
-                ></textarea>
+                <textarea id="description" placeholder="Kurs haqida ma'lumot yozing..." rows="4"></textarea>
 
                 <label for="image">Kurs rasmi</label>
-                <input
-                    type="text"
-                    id="image"
-                    placeholder="Masalan: img/frontend.jpg"
-                >
+                <input type="text" id="image" placeholder="Masalan: img/frontend.jpg">
 
                 <label for="price">Kurs narxi (so'm)</label>
-                <input
-                    type="number"
-                    id="price"
-                    placeholder="Masalan: 150000"
-                    min="0"
-                    required
-                >
+                <input type="number" id="price" placeholder="Masalan: 150000" min="0" required>
 
-                <button type="submit">
-                    Kursni saqlash
-                </button>
-
+                <button type="submit">Kursni saqlash</button>
             </form>
 
-        </section>
+            <hr style="margin: 50px 0; border: 0; border-top: 1px solid #cbd5e1;">
 
+            <!-- 2. MAVJUD KURSLAR RO'YXATI -->
+            <h2>Mavjud kurslarni boshqarish</h2>
+            <div id="adminCoursesList" class="courses-grid">
+                <p>Kurslar yuklanmoqda...</p>
+            </div>
+
+        </section>
     </main>
 
     <!-- FOOTER -->
@@ -91,36 +67,80 @@
     <script src="js/app.js"></script>
 
     <script>
-        document
-            .getElementById("addCourseForm")
-            .addEventListener("submit", async (e) => {
+        // 1. Yangi kurs qo'shish
+        document.getElementById("addCourseForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector("button[type='submit']");
 
-                e.preventDefault();
+            try {
+                btn.disabled = true;
+                btn.textContent = "Saqlanmoqda...";
 
-                try {
-                    const data = await apiRequest("/courses", {
-                        method: "POST",
+                const data = await apiRequest("/courses", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        title: document.getElementById("title").value.trim(),
+                        description: document.getElementById("description").value.trim(),
+                        image: document.getElementById("image").value.trim(),
+                        price: Number(document.getElementById("price").value)
+                    })
+                });
 
-                        body: JSON.stringify({
-                            title: document.getElementById("title").value.trim(),
+                alert(data.message || "Kurs muvaffaqiyatli qo'shildi!");
+                e.target.reset();
+                loadAdminCourses(); // Ro'yxatni darhol yangilash
+            } catch (err) {
+                alert(err.message || "Xatolik yuz berdi!");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Kursni saqlash";
+            }
+        });
 
-                            description: document.getElementById("description").value.trim(),
+        // 2. Admin uchun kurslar ro'yxatini yuklash
+        async function loadAdminCourses() {
+            const container = document.getElementById("adminCoursesList");
+            try {
+                const data = await apiRequest("/courses");
+                const courses = Array.isArray(data.courses) ? data.courses : [];
 
-                            image: document.getElementById("image").value.trim(),
-
-                            price: Number(document.getElementById("price").value)
-                        })
-                    });
-
-                    alert(data.message || "Kurs muvaffaqiyatli qo'shildi!");
-
-                    e.target.reset();
-
-                } catch (err) {
-                    alert(err.message || "Xatolik yuz berdi!");
+                if (courses.length === 0) {
+                    container.innerHTML = "<p>Hozircha kurslar yo'q.</p>";
+                    return;
                 }
 
-            });
+                container.innerHTML = courses.map(c => `
+                    <div class="course-card">
+                        <img src="${c.image || 'img/frontend.jpg'}" alt="${c.title}" onerror="this.src='img/logo.jpg'">
+                        <div class="course-card-body">
+                            <h3>${c.title}</h3>
+                            <p>${c.description || ""}</p>
+                            <p><strong>Narxi:</strong> ${Number(c.price || 0).toLocaleString("uz-UZ")} so'm</p>
+                            <div style="display: flex; gap: 10px; margin-top: auto;">
+                                <a href="course-detail.html?id=${c.id}" class="main-btn" style="text-align: center; flex: 1;">Ko'rish</a>
+                                <button type="button" onclick="deleteCourse(${c.id})" style="background: #dc2626; flex: 1;">O'chirish</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join("");
+            } catch (err) {
+                container.innerHTML = `<p>${err.message}</p>`;
+            }
+        }
+
+        // 3. Kursni o'chirish
+        async function deleteCourse(id) {
+            if (!confirm("Ushbu kursni butunlay o'chirmoqchimisiz?")) return;
+            try {
+                const data = await apiRequest(`/courses/${id}`, { method: "DELETE" });
+                alert(data.message || "Kurs o'chirildi!");
+                loadAdminCourses();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", loadAdminCourses);
     </script>
 
 </body>

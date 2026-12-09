@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -19,12 +18,11 @@
             <span>Kurslar Platformasi</span>
         </a>
 
-        <nav>
+        <nav class="nav-links">
             <a href="index.html">Bosh sahifa</a>
-            <a href="courses.html">Kurslar</a>
+            <a href="courses.html" class="active">Kurslar</a>
             <a href="dashboard.html">Mening kurslarim</a>
             <a href="login.html">Kirish</a>
-            <a href="#" onclick="logout(); return false;">Chiqish</a>
         </nav>
 
     </header>
@@ -40,11 +38,28 @@
                 O'zingizga mos kursni tanlang va yangi bilimlarni o'rganishni boshlang.
             </p>
 
+            <!-- QIDIRUV VA SARALASH -->
+            <div style="display: flex; gap: 15px; margin: 25px 0; flex-wrap: wrap;">
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Kurs nomi yoki tavsifi bo'yicha qidirish..."
+                    style="padding: 12px 15px; flex: 1; min-width: 240px;"
+                >
+
+                <select
+                    id="sortSelect"
+                    style="padding: 12px 15px; min-width: 210px;"
+                >
+                    <option value="">Saralash (Standart)</option>
+                    <option value="price-asc">Narxi: Arzonidan qimmatiga</option>
+                    <option value="price-desc">Narxi: Qimmatidan arzoniga</option>
+                </select>
+            </div>
+
             <!-- COURSES LIST -->
             <div id="coursesList" class="courses-grid">
-
                 <!-- Kurslar JavaScript orqali yuklanadi -->
-
             </div>
 
         </section>

@@ -1,5 +1,4 @@
-
-const API_BASE_URL = "http://localhost:5000/api";
+const API_BASE_URL = "/api";
 
 // ==============================
 // TOKEN OLISH
@@ -120,3 +119,52 @@ function isAdmin() {
 
     return !!user && user.role === "admin";
 }
+
+// ==============================
+// NAVBAR (MENYUNI) AVTOMATIK YANGILASH
+// ==============================
+
+function updateNavbar() {
+    const navLinks = document.querySelector(".nav-links");
+    if (!navLinks) return;
+
+    const user = getCurrentUser();
+
+    if (isLoggedIn() && user) {
+        navLinks.innerHTML = `
+            <a href="index.html">Bosh sahifa</a>
+            <a href="courses.html">Kurslar</a>
+            <a href="dashboard.html">Kabinet (${user.name || "Profil"})</a>
+            ${isAdmin() ? `<a href="admin.html" style="color: #fbbf24; font-weight: bold;">Admin Panel</a>` : ""}
+            <a href="#" onclick="event.preventDefault(); logout();" style="color: #f87171;">Chiqish</a>
+        `;
+    } else {
+        navLinks.innerHTML = `
+            <a href="index.html">Bosh sahifa</a>
+            <a href="courses.html">Kurslar</a>
+            <a href="login.html">Kirish</a>
+            <a href="register.html">Ro'yxatdan o'tish</a>
+        `;
+    }
+}
+
+// ==============================
+// SAHIFA YUKLANGANDA ISHGA TUSHIRISH
+// ==============================
+
+document.addEventListener("DOMContentLoaded", () => {
+    const path = window.location.pathname;
+
+    // Yopiq sahifalarni himoyalash
+    if (path.includes("dashboard.html")) {
+        requireAuth();
+    }
+
+    if (path.includes("admin.html") && !isAdmin()) {
+        alert("Bu sahifaga faqat adminlar kira oladi!");
+        window.location.href = "index.html";
+        return;
+    }
+
+    updateNavbar();
+});

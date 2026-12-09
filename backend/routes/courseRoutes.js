@@ -1,46 +1,10 @@
 const express = require("express");
-const jwt = require("jsonwebtoken");
 const { pool } = require("../config/db");
+const { protect, adminOnly } = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
-const JWT_SECRET = process.env.JWT_SECRET;
-
-// Tokenni tekshirish
-function authenticateToken(req, res, next) {
-  const authHeader = req.headers.authorization || "";
-  const token = authHeader.startsWith("Bearer ")
-    ? authHeader.slice(7)
-    : "";
-
-  if (!token) {
-    return res.status(401).json({
-      message: "Avval tizimga kiring.",
-    });
-  }
-
-  try {
-    req.user = jwt.verify(token, JWT_SECRET);
-    next();
-  } catch (error) {
-    return res.status(401).json({
-      message: "Token yaroqsiz yoki muddati tugagan.",
-    });
-  }
-}
-
-// Faqat admin uchun
-function requireAdmin(req, res, next) {
-  if (req.user.role !== "admin") {
-    return res.status(403).json({
-      message: "Bu amal faqat administrator uchun.",
-    });
-  }
-
-  next();
-}
-
-// Barcha kurslarni olish
+// 1. Barcha kurslarni olish
 router.get("/", async (req, res) => {
   try {
     const [courses] = await pool.query(
@@ -58,8 +22,8 @@ router.get("/", async (req, res) => {
   }
 });
 
-// Yangi kurs qo'shish — faqat admin
-router.post("/", authenticateToken, requireAdmin, async (req, res) => {
+// 2. Yangi kurs qo'shish — faqat admin
+router.post("/", protect, adminOnly, async (req, res) => {
   try {
     const { title, description, price, image } = req.body;
 
@@ -82,7 +46,7 @@ router.post("/", authenticateToken, requireAdmin, async (req, res) => {
     const courseImage =
       typeof image === "string" && image.trim()
         ? image.trim()
-        : "img/default-course.png";
+        : "img/frontend.jpg";
 
     const [result] = await pool.query(
       `INSERT INTO courses (title, description, price, image)
@@ -108,8 +72,8 @@ router.post("/", authenticateToken, requireAdmin, async (req, res) => {
   }
 });
 
-// Foydalanuvchining kurslari
-router.get("/my", authenticateToken, async (req, res) => {
+// 3. Foydalanuvchining yozilgan kurslari (/:id dan oldin turishi shart!)
+router.get("/my", protect, async (req, res) => {
   try {
     const [courses] = await pool.query(
       `SELECT c.id, c.title, c.description, c.price, c.image,
@@ -130,8 +94,48 @@ router.get("/my", authenticateToken, async (req, res) => {
   }
 });
 
-// Kursga yozilish
-router.post("/:id/enroll", authenticateToken, async (req, res) => {
+// 4. Bitta kurs va uning darslarini olish (course-detail.html uchun)
+router.get("/:id", async (req, res) => {
+  try {
+    const courseId = Number(req.params.id);
+
+    if (!Number.isInteger(courseId) || courseId <= 0) {
+      return res.status(400).json({ message: "Kurs ID noto'g'ri." });
+    }
+
+    const [courses] = await pool.query(
+      "SELECT id, title, description, price, image FROM courses WHERE id = ?",
+      [courseId]
+    );
+
+    if (courses.length === 0) {
+      return res.status(404).json({ message: "Bunday kurs topilmadi." });
+    }
+
+    // Agar lessons jadvali mavjud bo'lsa, darslarni ham qo'shib yuboramiz
+    let lessons = [];
+    try {
+      const [lessonRows] = await pool.query(
+        "SELECT id, title, video_url, content, order_num FROM lessons WHERE course_id = ? ORDER BY order_num ASC, id ASC",
+        [courseId]
+      );
+      lessons = lessonRows;
+    } catch (e) {
+      lessons = [];
+    }
+
+    return res.json({
+      course: courses[0],
+      lessons,
+    });
+  } catch (error) {
+    console.error("Kurs tafsilotini olishda xato:", error);
+    return res.status(500).json({ message: "Serverda xatolik yuz berdi." });
+  }
+});
+
+// 5. Kursga yozilish
+router.post("/:id/enroll", protect, async (req, res) => {
   try {
     const courseId = Number(req.params.id);
 
@@ -174,6 +178,32 @@ router.post("/:id/enroll", authenticateToken, async (req, res) => {
     console.error("Kursga yozilishda xato:", error);
     return res.status(500).json({
       message: "Kursga yozilishda xatolik yuz berdi.",
+    });
+  }
+});
+
+// 6. Kursni o'chirish — faqat admin (admin.html uchun)
+router.delete("/:id", protect, adminOnly, async (req, res) => {
+  try {
+    const courseId = Number(req.params.id);
+
+    if (!Number.isInteger(courseId) || courseId <= 0) {
+      return res.status(400).json({ message: "Kurs ID noto'g'ri." });
+    }
+
+    const [result] = await pool.query("DELETE FROM courses WHERE id = ?", [
+      courseId,
+    ]);
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: "Kurs topilmadi." });
+    }
+
+    return res.json({ message: "Kurs muvaffaqiyatli o'chirildi." });
+  } catch (error) {
+    console.error("Kursni o'chirishda xato:", error);
+    return res.status(500).json({
+      message: "Kursni o'chirishda xatolik yuz berdi.",
     });
   }
 });
